@@ -18,4 +18,3 @@ Open `index.html` in a browser. That is the whole app.
 Questions are based on the fictional scenarios written by Lianna Adams for Code for Dignity 2026. Shared under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): reuse and adapt with credit.
 
 Maintained by Austin Opia (Developia). Concerns: the Code for Dignity Discord or hello@codefordignity.com.
-# Dignity-Check-v0.1
