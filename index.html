@@ -56,7 +56,7 @@ button,input{font:inherit}
         <h1>Dignity Check</h1>
         <p>Thirteen questions to ask before you ship anything people might use when they are afraid. Each one comes from a fictional story in the Code for Dignity series.</p>
       </div>
-      <nav class="nav" aria-label="Page sections"><a href="#check">The check</a><a href="#about">About this build</a><a href="#safety-note">Safety note</a></nav>
+      <nav class="nav" aria-label="Page sections"><a href="#check">The check</a><a href="#walkthrough">Walkthrough</a><a href="#about">About this build</a><a href="#safety-note">Safety note</a></nav>
     </div>
     <div class="name">
       <label for="product">Product you are checking</label>
@@ -133,6 +133,30 @@ button,input{font:inherit}
   </div>
 </section>
 
+<style>
+.walk{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;counter-reset:w}
+.walk li{border:1px solid var(--line);border-radius:12px;padding:16px 18px;background:var(--bg);counter-increment:w}
+.walk li::before{content:counter(w);display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:8px;background:var(--amber);color:#090912;font-weight:850;margin-bottom:10px}
+.walk h3{margin-bottom:6px}
+.walk p{margin:0}
+.walk .eg{margin-top:8px;padding:8px 10px;background:var(--card);border-radius:8px;font-size:15px}
+@media(max-width:900px){.walk{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.walk{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="walkthrough">
+  <div class="wrap doc">
+    <div class="sec-head"><div><h2>Walkthrough</h2><p>A three-minute read in place of a video demo. Every example uses the made-up Nearby app from Day 7.</p></div></div>
+    <ol class="walk">
+      <li><h3>The problem</h3><p>Each day of Code for Dignity, the harm came from an ordinary feature: a sign-up wall, a "you have been blocked" message, a leaderboard. Teams picture the happy user, not the one who is afraid.</p></li>
+      <li><h3>Name your product</h3><p>Type the product you are checking at the top. The page opens with sample answers for Nearby so you can see it working first.</p></li>
+      <li><h3>Answer 13 questions</h3><p>One per day, each about your product's behaviour. Answer Yes, Not sure, No or Not relevant.</p><p class="eg">Day 7, Tessa: if a blocked person makes a new account, is it hard for them to find her again? For Nearby: No.</p></li>
+      <li><h3>Read the strip</h3><p>The 13 tiles colour as you answer: amber to fix first, striped to look into, blue where it holds. Tap a tile to jump to its question.</p></li>
+      <li><h3>See what to change</h3><p>Every No or Not sure shows a concrete change, not a lecture.</p><p class="eg">Do not tell people they were blocked. Show a rough area, not distance. Let users limit messages from brand-new accounts.</p></li>
+      <li><h3>Copy the report</h3><p>Copy the plain-text report into your ticket or team chat. No score, no badge, nothing saved or sent. Close the tab and it is gone.</p></li>
+    </ol>
+  </div>
+</section>
+
 <div class="bar" aria-hidden="true"><span id="barsum"></span><a href="#report" tabindex="-1">See report</a></div>
 
 <style>
@@ -198,7 +222,7 @@ button,input{font:inherit}
     <div class="credits">
       <div><h3>Credits</h3><p>Questions are based on the fictional scenarios written by Lianna Adams for Code for Dignity 2026 (#16DAYS).</p></div>
       <div><h3>Reuse</h3><p>Shared under CC BY 4.0. Copy and adapt it with credit. Source: <a href="https://github.com/thomsontochi/Dignity-Check-v0.1">github.com/thomsontochi/Dignity-Check-v0.1</a></p></div>
-      <div><h3>Maintainer</h3><p>Austin Opia (Developia). Maintained through December 2026, then reviewed. Concerns: Code for Dignity Discord or hello@codefordignity.com.</p></div>
+      <div><h3>Maintainer</h3><p>Alex (Developia). Maintained through December 2026, then reviewed. Concerns: Code for Dignity Discord or hello@codefordignity.com.</p></div>
     </div>
   </div>
 </section>
@@ -345,7 +369,7 @@ button,input{font:inherit}
 
     <div class="part">
       <h3>Maintainer, reporting route and maintenance</h3>
-      <div><p>Austin Opia (Developia). Report a concern on the Code for Dignity Discord or to hello@codefordignity.com. Maintained through December 2026, then reviewed.</p></div>
+      <div><p>Alex (Developia). Report a concern on the Code for Dignity Discord or to hello@codefordignity.com. Maintained through December 2026, then reviewed.</p></div>
     </div>
 
     <div class="part">
