@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23090912'/%3E%3Crect x='7' y='7' width='8' height='18' rx='2' fill='%23fea203'/%3E%3Crect x='17' y='7' width='8' height='18' rx='2' fill='%2354b1da'/%3E%3C/svg%3E">
+<title>Dignity Check</title>
+<meta name="claude:search" content="Dignity Check is a pre-launch checklist for builders: thirteen questions drawn from fictional scenarios in a sixteen-day online safety series. Answer each question and a strip of tiles and a written report show what to fix first, what to look into and what already holds. It runs entirely in the page and includes a one-page safety note.">
+<style>
+/* VOICE work tool, calm and direct, for builders checking a product before launch
+   IDEA an inspection tag: one strip of day tiles that turns from blank to marked as you answer
+   PICTURE the 13-tile strip, large, each tile a day of the series, coloured by your answer
+   COLOUR the event's own: ink #090912, amber #fea203 for fix-first, blue #54b1da for holds, white
+   TYPE system sans in heavy weight for display, system sans for text (no third-party font requests)
+   LAYOUT title, strip full width, then questions left and a sticky report right; one column on a phone */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#090912);--ink:light-dark(#090912,#f4f4f6);--soft:light-dark(#5a5a66,#a9a9b6);--line:light-dark(#dcdce2,#2a2a36);--card:light-dark(#f5f5f7,#12121d);--amber:#fea203;--blue:#54b1da;--amberInk:#090912}
+@supports not (color:light-dark(#fff,#000)){:root{--bg:#ffffff;--ink:#090912;--soft:#5a5a66;--line:#dcdce2;--card:#f5f5f7}}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{line-height:1.08;letter-spacing:-.02em;margin:0}
+h1{font-size:clamp(34px,5vw,52px);font-weight:850}
+h2{font-size:clamp(26px,3.4vw,36px);font-weight:800}
+h3{font-size:18px;font-weight:750}
+a{color:inherit;text-decoration-color:var(--blue);text-underline-offset:3px}
+button,input{font:inherit}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.note{color:var(--soft);font-size:14px}
+.scroll{overflow-x:auto;max-width:100%}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:16px 32px}
+.top p{max-width:60ch;margin:12px 0 0;font-size:17px}
+.nav{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:15px}
+.name{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:20px}
+.name label{font-weight:650}
+.name input{width:min(320px,100%);padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font-size:16px}
+.btn{min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;font-weight:650}
+.btn.main{background:var(--ink);color:var(--bg)}
+.btn:hover{background:color-mix(in srgb,var(--ink) 10%,transparent)}
+.btn.main:hover{background:color-mix(in srgb,var(--ink) 85%,var(--blue))}
+</style>
+<header class="band">
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h1>Dignity Check</h1>
+        <p>Thirteen questions to ask before you ship anything people might use when they are afraid. Each one comes from a fictional story in the Code for Dignity series.</p>
+      </div>
+      <nav class="nav" aria-label="Page sections"><a href="#check">The check</a><a href="#about">About this build</a><a href="#safety-note">Safety note</a></nav>
+    </div>
+    <div class="name">
+      <label for="product">Product you are checking</label>
+      <input id="product" type="text" maxlength="80" autocomplete="off">
+      <button class="btn" id="reset" type="button">Start my own check</button>
+    </div>
+    <p class="note" id="samplenote">Showing sample answers for Nearby, the made-up neighbourhood app from Day 7.</p>
+  </div>
+</header>
+
+<style>
+.stripband{padding-top:0}
+.strip{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:6px}
+.tile{position:relative;aspect-ratio:3/4;border-radius:8px;border:2px solid var(--line);background:var(--card);padding:6px 7px;display:flex;flex-direction:column;justify-content:space-between;color:var(--ink);text-decoration:none;transition:background .25s,border-color .25s}
+.tile b{font-size:clamp(18px,2.4vw,30px);font-weight:850;line-height:1}
+.tile span{font-size:13px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tile[data-a=no]{background:var(--amber);border-color:var(--amber);color:var(--amberInk)}
+.tile[data-a=unsure]{border-color:var(--amber);background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--amber) 28%,var(--card)) 0 6px,var(--card) 6px 12px)}
+.tile[data-a=yes]{background:var(--blue);border-color:var(--blue);color:#090912}
+.tile[data-a=na]{border-style:dashed;opacity:.55}
+.legend{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:14px;font-size:14px}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:6px;vertical-align:-2px;border:2px solid var(--line)}
+.counts{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:12px;margin-top:20px}
+.count{border-top:4px solid var(--line);padding-top:8px}
+.count b{display:block;font-size:clamp(30px,4vw,44px);font-weight:850;line-height:1}
+.count.no{border-color:var(--amber)}.count.unsure{border-color:color-mix(in srgb,var(--amber) 50%,var(--line))}.count.yes{border-color:var(--blue)}
+@media(max-width:1100px){.tile{aspect-ratio:1;justify-content:center;align-items:center}.tile span{display:none}}
+@media(max-width:640px){.strip{grid-template-columns:repeat(7,minmax(0,1fr))}.tile b{font-size:20px}}
+@media(max-width:600px){.counts{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.count{font-size:13px}.count b{font-size:28px}}
+</style>
+<noscript><div class="band" style="padding-top:0"><div class="wrap"><p style="border:2px solid var(--amber);border-radius:8px;padding:12px 16px;margin:0">The checklist needs JavaScript to run. The safety note below still reads in full without it.</p></div></div></noscript>
+<section class="band stripband" aria-label="Your answers at a glance">
+  <div class="wrap">
+    <div class="strip" id="strip"></div>
+    <div class="legend" aria-hidden="true"><span><i style="background:var(--amber);border-color:var(--amber)"></i>No: fix first</span><span><i style="border-color:var(--amber)"></i>Not sure: look into it</span><span><i style="background:var(--blue);border-color:var(--blue)"></i>Yes: holds</span><span><i style="border-style:dashed"></i>Not relevant</span></div>
+    <div class="counts" id="counts" aria-live="polite"></div>
+  </div>
+</section>
+
+<style>
+.grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:32px;align-items:start}
+.qs{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.q{border:1px solid var(--line);border-radius:12px;padding:16px 18px;background:var(--bg)}
+.q .day{font-size:14px;color:var(--soft)}
+.q h3{margin:4px 0 12px}
+.ans{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;max-width:520px}
+.ans button{min-height:44px;padding:6px 8px;text-align:center;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.ans button[aria-pressed=true][data-v=no]{background:var(--amber);border-color:var(--amber);color:#090912;font-weight:700}
+.ans button[aria-pressed=true][data-v=unsure]{border:2px solid var(--amber);font-weight:700}
+.ans button[aria-pressed=true][data-v=yes]{background:var(--blue);border-color:var(--blue);color:#090912;font-weight:700}
+.ans button[aria-pressed=true][data-v=na]{border-style:dashed;font-weight:700}
+.fix{margin:12px 0 0;padding:10px 12px;border-left:4px solid var(--amber);background:var(--card);border-radius:0 8px 8px 0;font-size:15px}
+.fix[hidden]{display:none}
+.report{position:sticky;top:16px;border:2px solid var(--ink);border-radius:12px;padding:18px}
+.report h2{font-size:26px}
+.report pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--card);border-radius:8px;padding:12px;max-height:46vh;overflow:auto;margin:12px 0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+@media(max-width:460px){.ans{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}.report{position:static}.q{padding:14px}}
+.bar{display:none}
+@media(max-width:860px){.bar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:5;align-items:center;justify-content:space-between;gap:12px;padding:10px max(16px,env(safe-area-inset-left,0px)) calc(10px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);font-size:15px}.bar b{color:var(--amber)}.bar a{color:var(--bg);font-weight:700;white-space:nowrap;min-height:44px;display:flex;align-items:center}body{padding-bottom:72px}}
+@media print{.bar{display:none!important}}
+</style>
+<section class="band" id="check" style="padding-top:8px">
+  <div class="wrap grid">
+    <ol class="qs" id="qs"></ol>
+    <aside class="report" id="report" aria-labelledby="rh">
+      <h2 id="rh">Your report</h2>
+      <p class="note" style="margin:6px 0 0">Not a score and not a certificate. A list of what to work on.</p>
+      <pre id="out" tabindex="0"></pre>
+      <div class="row"><button class="btn main" id="copy" type="button">Copy report</button><span class="note" id="copied" role="status"></span></div>
+      <p class="note">Your answers stay in this page. Nothing is saved or sent, and closing the tab clears them.</p>
+    </aside>
+  </div>
+</section>
+
+<div class="bar" aria-hidden="true"><span id="barsum"></span><a href="#report" tabindex="-1">See report</a></div>
+
+<style>
+.doc{max-width:1120px}
+.sec-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px 24px;margin-bottom:24px}
+.sec-head p{margin:8px 0 0;max-width:62ch;font-size:17px}
+.alt{background:var(--card);border-top:1px solid var(--line)}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.fact{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:18px}
+.fact h3{margin-bottom:8px}
+.fact p{margin:0}
+.fact .big{display:block;font-size:22px;font-weight:800;line-height:1.15;margin-bottom:6px}
+.changed{margin-top:28px}
+.changed h3{font-size:22px;margin-bottom:12px}
+.chg{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.chg li{display:grid;grid-template-columns:72px minmax(0,1fr);gap:16px;align-items:start;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px}
+.chg .tag{aspect-ratio:1;border-radius:8px;background:var(--blue);color:#090912;display:flex;flex-direction:column;justify-content:space-between;padding:6px 8px}
+.chg .tag b{font-size:26px;font-weight:850;line-height:1}
+.chg .tag span{font-size:12px}
+.chg .tag.all{background:var(--amber)}
+.chg p{margin:0}
+.chg .was{color:var(--soft);font-size:15px;margin-bottom:4px}
+.credits{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:28px;border-top:2px solid var(--ink);padding-top:18px}
+.credits h3{font-size:16px;margin-bottom:6px}
+.credits p{margin:0;font-size:15px}
+@media(max-width:760px){.facts,.credits{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band alt" id="about">
+  <div class="wrap doc">
+    <div class="sec-head">
+      <div>
+        <h2>About this build</h2>
+        <p>Every day of the series, the harm came from an ordinary product choice. This build turns those days into questions a team can answer before launch.</p>
+      </div>
+    </div>
+    <div class="facts">
+      <div class="fact">
+        <h3>The need</h3>
+        <span class="big">Builders picture the ideal user</span>
+        <p>A sign-up wall, a "you have been blocked" message, a leaderboard, a "not urgent" pile nobody reads. Each looks harmless at launch and fails the person who is afraid.</p>
+      </div>
+      <div class="fact">
+        <h3>Who it is for</h3>
+        <span class="big">Product teams, before they ship</span>
+        <p>Builders, designers and product owners checking a feature. Not a tool for survivors, and never for judging a real person.</p>
+      </div>
+      <div class="fact">
+        <h3>Stage</h3>
+        <span class="big">Demonstration prototype</span>
+        <p>Version 0.1, built on 8 December 2026. Useful as a discussion aid today. Needs specialist review before anyone relies on it.</p>
+      </div>
+    </div>
+
+    <div class="changed">
+      <h3>What the conversations changed</h3>
+      <ul class="chg">
+        <li><div class="tag"><b>3</b><span>Imani</span></div><div><p class="was">I argued a "sharing turned off" alert could save someone in real danger.</p><p>The discussion changed my view: an alert can exist, but only one the protected person chooses to send. Question 3 asks exactly that.</p></div></li>
+        <li><div class="tag"><b>8</b><span>Ana</span></div><div><p class="was">I asked what happens if the person reporting is not telling the truth.</p><p>The answer was to check the evidence, not the person, and to keep the whole conversation rather than chosen screenshots. Question 8 now includes context.</p></div></li>
+        <li><div class="tag all"><b>All</b><span>14 days</span></div><div><p class="was">A score out of 13 was the obvious design.</p><p>I left it out. Day after day showed how a reassuring label hides a real gap, so the tool gives a list of what to fix, never a pass mark.</p></div></li>
+      </ul>
+    </div>
+
+    <div class="credits">
+      <div><h3>Credits</h3><p>Questions are based on the fictional scenarios written by Lianna Adams for Code for Dignity 2026 (#16DAYS).</p></div>
+      <div><h3>Reuse</h3><p>Shared under CC BY 4.0. Copy and adapt it with credit. Source: <a href="https://github.com/thomsontochi/dignity-check">github.com/thomsontochi/dignity-check</a></p></div>
+      <div><h3>Maintainer</h3><p>Austin Opia (Developia). Maintained through December 2026, then reviewed. Concerns: Code for Dignity Discord or hello@codefordignity.com.</p></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.glance{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border:2px solid var(--ink);border-radius:12px;overflow:hidden;margin-bottom:32px}
+.glance div{padding:14px 16px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.glance div:nth-child(3n){border-right:0}
+.glance div:nth-last-child(-n+3){border-bottom:0}
+.glance span{display:block;font-size:14px;color:var(--soft)}
+.glance b{display:block;font-size:19px;line-height:1.25}
+.glance .ok b::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--blue);margin-right:8px;vertical-align:2px}
+.glance .warn b::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--amber);margin-right:8px;vertical-align:2px}
+.part{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:8px 32px;padding:22px 0;border-top:1px solid var(--line)}
+.part h3{font-size:18px}
+.part p,.part ul{margin:0 0 8px}
+.part ul{padding-left:20px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.two>div{background:var(--card);border-radius:10px;padding:14px 16px}
+.two h4{margin:0 0 6px;font-size:15px}
+.two ul{margin:0}
+.t{width:100%;border-collapse:collapse;font-size:15px}
+.t th,.t td{text-align:left;vertical-align:top;padding:9px 10px;border-bottom:1px solid var(--line)}
+.t th{font-weight:700;border-bottom:2px solid var(--ink)}
+.t td:first-child{font-weight:650;white-space:nowrap}
+.decl{border:2px solid var(--ink);border-radius:12px;padding:16px 18px;background:var(--card)}
+.decl p{margin:0 0 8px}
+.decl p:last-child{margin:0}
+@media(max-width:1000px){.part{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.glance{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.glance div{border-right:1px solid var(--line)!important;border-bottom:1px solid var(--line)!important}.two{grid-template-columns:minmax(0,1fr)}.t td:first-child{white-space:normal}}
+@media(max-width:760px){.stack thead{display:none}.stack tr{display:grid;padding:10px 0;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--soft);font-weight:600}}
+@media print{body.print-note>*:not(#safety-note){display:none!important}body.print-note{background:#fff;color:#000}#printnote{display:none}}
+</style>
+<section class="band" id="safety-note">
+  <div class="wrap doc">
+    <div class="sec-head">
+      <div>
+        <h2>Safety note</h2>
+        <p>Dignity Check · version 0.1 · 8 December 2026</p>
+      </div>
+      <button class="btn" id="printnote" type="button">Print or save as PDF</button>
+    </div>
+
+    <div class="glance" aria-label="Safety at a glance">
+      <div class="ok"><span>Data collected</span><b>None</b></div>
+      <div class="ok"><span>Accounts, cookies, tracking</span><b>None</b></div>
+      <div class="ok"><span>AI inside the tool</span><b>None</b></div>
+      <div class="ok"><span>Where answers live</span><b>Only in the open page</b></div>
+      <div class="warn"><span>Tested with</span><b>Fictional sample only</b></div>
+      <div class="warn"><span>Specialist review</span><b>Not yet done</b></div>
+    </div>
+
+    <div class="part">
+      <h3>Purpose and intended users</h3>
+      <div><p>A pre-launch checklist that helps product teams spot design choices that could harm people facing online abuse. Intended for builders and designers. It is not for survivors, and it must never be used to make decisions about an individual.</p></div>
+    </div>
+
+    <div class="part">
+      <h3>Current stage and readiness</h3>
+      <div><p>Demonstration prototype. Ready to use as a discussion aid in a team review. Not ready to be relied on as a safety standard.</p></div>
+    </div>
+
+    <div class="part">
+      <h3>What it does, and its explicit limits</h3>
+      <div class="two">
+        <div><h4>It does</h4><ul><li>Ask 13 questions, one per day of the series so far</li><li>Show a concrete change for every "No" or "Not sure"</li><li>Produce a plain-text report to paste into a ticket</li></ul></div>
+        <div><h4>It does not</h4><ul><li>Inspect code or test a live product</li><li>Give a score, badge or certificate</li><li>Give legal advice</li><li>Replace review by specialist services and people with lived experience</li></ul></div>
+      </div>
+    </div>
+
+    <div class="part">
+      <h3>Data collected, generated, stored, shared and deleted</h3>
+      <div class="scroll">
+        <table class="t stack">
+          <thead><tr><th>Stage</th><th>What happens</th></tr></thead>
+          <tbody>
+            <tr><td data-l="Stage">Collected</td><td data-l="What happens">Nothing is sent anywhere. The product name and answers are typed into the page.</td></tr>
+            <tr><td data-l="Stage">Generated</td><td data-l="What happens">A text report, built in the browser from the answers.</td></tr>
+            <tr><td data-l="Stage">Stored</td><td data-l="What happens">Only in the open page's memory. Not in browser storage, cookies or a server.</td></tr>
+            <tr><td data-l="Stage">Shared</td><td data-l="What happens">Only if the user copies the report and pastes it somewhere themselves.</td></tr>
+            <tr><td data-l="Stage">Deleted</td><td data-l="What happens">Automatically, when the tab is closed or reloaded.</td></tr>
+            <tr><td data-l="Stage">Third parties</td><td data-l="What happens">The file is hosted on Vercel, which may keep standard access logs. Vercel analytics are not enabled. No other scripts, fonts or services load.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="part">
+      <h3>Consent, choice and control</h3>
+      <div><p>The user decides which questions to answer, can mark any as not relevant, can clear everything with one button, and alone decides whether the report leaves the page.</p></div>
+    </div>
+
+    <div class="part">
+      <h3>Foreseeable misuse and failure</h3>
+      <div class="scroll">
+        <table class="t stack">
+          <thead><tr><th>Risk</th><th>What could happen</th><th>Current response</th></tr></thead>
+          <tbody>
+            <tr><td data-l="Risk">False reassurance</td><td data-l="What could happen">A team treats a mostly blue strip as proof the product is safe.</td><td data-l="Current response">No score or badge. The report states it is not a certificate.</td></tr>
+            <tr><td data-l="Risk">Box-ticking</td><td data-l="What could happen">"Yes" is chosen without checking.</td><td data-l="Current response">Each question names a behaviour that can be tested, not a value to agree with.</td></tr>
+            <tr><td data-l="Risk">Missing harms</td><td data-l="What could happen">A harm that matters for a product is not in the 13 questions.</td><td data-l="Current response">Stated here and in the README. The list is a starting point.</td></tr>
+            <tr><td data-l="Risk">Used on people</td><td data-l="What could happen">Someone uses the questions to judge a real person's behaviour.</td><td data-l="Current response">Every question is about the product. The page says it must not be used about a person.</td></tr>
+            <tr><td data-l="Risk">Sensitive notes</td><td data-l="What could happen">A team types case details into the product name field.</td><td data-l="Current response">Nothing is stored or sent, and the field takes a product name only, up to 80 characters.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="part">
+      <h3>Measures implemented and risks that remain</h3>
+      <div class="two">
+        <div><h4>In place</h4><ul><li>Fictional examples only</li><li>No data handling of any kind</li><li>A content security policy that blocks the page from contacting any server</li><li>A concrete fix for every gap</li><li>Keyboard and screen-reader labels on every control</li></ul></div>
+        <div><h4>Still open</h4><ul><li>False reassurance</li><li>Questions come from fictional scenarios, not tested with services</li><li>English only</li></ul></div>
+      </div>
+    </div>
+
+    <div class="part">
+      <h3>Testing completed</h3>
+      <div class="scroll">
+        <table class="t stack">
+          <thead><tr><th>What</th><th>By whom</th><th>Using</th></tr></thead>
+          <tbody>
+            <tr><td data-l="What">Full run of all 13 questions and the report</td><td data-l="By whom">The author</td><td data-l="Using">The fictional Nearby app from Day 7</td></tr>
+            <tr><td data-l="What">Phone, tablet and laptop widths, light and dark themes</td><td data-l="By whom">The author, with an automated browser check</td><td data-l="Using">Headless Chromium at seven widths from 320 to 1440 pixels</td></tr>
+            <tr><td data-l="What">Check that nothing loads from other sites and no script errors</td><td data-l="By whom">The author, with an automated browser check</td><td data-l="Using">A log of every network request the page made</td></tr>
+          </tbody>
+        </table>
+        <p class="note" style="margin-top:8px">No real people, messages or data were used. Not yet tested with survivors, specialist services or assistive technology users.</p>
+      </div>
+    </div>
+
+    <div class="part">
+      <h3>Known limitations and further review</h3>
+      <div>
+        <ul><li>Covers 13 of the 16 days.</li><li>Written from fictional scenarios by one builder in one day.</li><li>English only.</li></ul>
+        <p><b>Before wider use it needs:</b> review by specialist organisations working on violence against women and girls, a survivor-led review, an accessibility review with assistive technology users, and translation.</p>
+      </div>
+    </div>
+
+    <div class="part">
+      <h3>AI use</h3>
+      <div><p>The tool itself uses no AI and makes no automated decisions. AI (Claude, by Anthropic) helped draft the page and its wording. Every question and claim was read and checked by the author.</p></div>
+    </div>
+
+    <div class="part">
+      <h3>Maintainer, reporting route and maintenance</h3>
+      <div><p>Austin Opia (Developia). Report a concern on the Code for Dignity Discord or to hello@codefordignity.com. Maintained through December 2026, then reviewed.</p></div>
+    </div>
+
+    <div class="part">
+      <h3>Team declaration</h3>
+      <div class="decl">
+        <p>All scenarios and sample answers are fictional. No real case material, private messages, images or children's information were used.</p>
+        <p>Submitted by a member of the organising team to support the showcase.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.foot{border-top:1px solid var(--line);font-size:14px;color:var(--soft)}
+.foot .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px}
+</style>
+<footer class="band foot" style="padding-block:20px">
+  <div class="wrap"><span>Dignity Check v0.1 · Code for Dignity 2026</span><span>CC BY 4.0 · <a href="https://github.com/thomsontochi/dignity-check">Source</a></span></div>
+</footer>
+
+<script>
+{
+const Q=[
+ {d:1,who:"Amara",q:"If someone impersonates a user, can they report it without sending photo ID or finding every post themselves?",fix:"Accept a report with one link and a description, confirm identity another way, and reply from a person with a date."},
+ {d:2,who:"Lucy",q:"Does sign-up ask only for what the first task needs, with every sharing setting off until the person turns it on?",fix:"Remove fields the first task does not need. Keep location, contacts and visibility off by default."},
+ {d:3,who:"Imani",q:"Can the person being protected pause any sharing or monitoring without anyone else being told?",fix:"Let them pause quietly. Any alert to another person must be one they chose to send."},
+ {d:4,who:"Rose",q:"Can someone read your help on a shared or borrowed device, without an account and without leaving obvious traces?",fix:"No sign-up wall, no sounds, no confirmation emails by default. Add a quick exit and say what traces remain."},
+ {d:5,who:"Dalia",q:"When people respond to a false or harmful claim, does your product avoid repeating and spreading it?",fix:"Do not quote the claim in replies, previews or notifications. Offer private support before any public rebuttal."},
+ {d:6,who:"Mei",q:"Can someone get harmful content about them removed without having to view, upload or share it?",fix:"Accept a link or a fingerprint of the file instead of the file. Never ask them to re-share it to prove it is them."},
+ {d:7,who:"Tessa",q:"If a blocked person makes a new account, is it hard for them to find or locate the person again?",fix:"Do not tell people they were blocked. Show a rough area, not distance. Let users limit messages from brand-new accounts."},
+ {d:8,who:"Ana",q:"Can people share only the evidence that matters, keep the whole conversation in context, tell their story once, and see honest limits?",fix:"Let them pick items instead of handing over a device, reuse one statement, and never promise a legal outcome."},
+ {d:9,who:"Kemi",q:"When you decide on a report, does the reporter learn which rule applied, whether a person looked, and how to appeal?",fix:"Name the rule, who reviewed it and the deadline. Add an appeal. Tell the reporter as much as the reported."},
+ {d:10,who:"Leila",q:"Do the numbers you track reward care, rather than speed, for the people doing support work?",fix:"Drop leaderboards and red queues. Build in pauses, hand-overs and an end-of-shift check-out."},
+ {d:11,who:"Zara",q:"Does your product avoid encouraging young users to keep secrets from trusted adults, and avoid blaming them for abuse?",fix:"No \"just between us\". Safety messages say what adults will and will not do, and what the platform is responsible for."},
+ {d:12,who:"Hana",q:"Can bystanders offer private support to a targeted person without acting on their behalf?",fix:"Add a private \"I'm here\" option. Never let others report, expose or contact employers for someone without them."},
+ {d:14,who:"Farah",q:"If an automated decision about a person is wrong, will someone notice, and can that person find out and get it corrected?",fix:"Have a person review the low-priority pile, test on mixed-language and understated messages, and tell people how to challenge a decision."}
+];
+const LBL={yes:"Yes",unsure:"Not sure",no:"No",na:"Not relevant"};
+const SAMPLE={product:"Nearby (fictional)",a:{1:"no",2:"no",3:"na",4:"unsure",5:"na",6:"unsure",7:"no",8:"na",9:"no",10:"na",11:"unsure",12:"no",14:"unsure"}};
+let state={product:SAMPLE.product,a:{...SAMPLE.a}};
+let isSample=true;let armed=null;
+const $=s=>document.querySelector(s);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+$("#qs").innerHTML=Q.map(x=>`<li class="q" id="q${x.d}">
+ <div class="day">Day ${x.d} · ${x.who}</div>
+ <h3 id="h${x.d}">${esc(x.q)}</h3>
+ <div class="ans" role="group" aria-labelledby="h${x.d}">${Object.keys(LBL).map(v=>`<button type="button" data-d="${x.d}" data-v="${v}" aria-pressed="false">${LBL[v]}</button>`).join("")}</div>
+ <p class="fix" id="f${x.d}" hidden><b>What to change:</b> ${esc(x.fix)}</p>
+</li>`).join("");
+
+function render(){
+ const counts={no:0,unsure:0,yes:0,na:0,open:0};
+ $("#strip").innerHTML=Q.map(x=>{const a=state.a[x.d];a?counts[a]++:counts.open++;return `<a class="tile" href="#q${x.d}" data-a="${a||""}" aria-label="Day ${x.d}, ${x.who}: ${a?LBL[a]:"not answered"}"><b>${x.d}</b><span>${x.who}</span></a>`}).join("");
+ document.querySelectorAll(".ans button").forEach(b=>b.setAttribute("aria-pressed",String(state.a[b.dataset.d]===b.dataset.v)));
+ Q.forEach(x=>{const a=state.a[x.d];$("#f"+x.d).hidden=!(a==="no"||a==="unsure")});
+ $("#barsum").innerHTML=`<b>${counts.no}</b> fix first · ${counts.unsure} look into · ${counts.open} left`;
+ $("#counts").innerHTML=[["no","Fix first"],["unsure","Look into"],["yes","Holds"],["open","Not answered"]].map(([k,t])=>`<div class="count ${k}"><b>${counts[k]}</b>${t}</div>`).join("");
+ $("#out").textContent=report();
+ $("#samplenote").hidden=!isSample;
+ const any=Object.values(state.a).some(Boolean)||state.product.trim();
+ const rb=$("#reset");if(!armed)rb.textContent=isSample?"Start my own check":"Clear all answers";rb.hidden=!isSample&&!any;
+ $("#copied").textContent="";
+}
+function report(){
+ const name=state.product.trim()||"Unnamed product";
+ const d=new Date();const day=`${d.getDate()} ${d.toLocaleString("en-GB",{month:"long"})} ${d.getFullYear()}`;
+ const group=(k,t,withFix)=>{const items=Q.filter(x=>state.a[x.d]===k);if(!items.length)return"";return `${t} (${items.length})\n`+items.map(x=>`- Day ${x.d} (${x.who}): ${x.q}`+(withFix?`\n  Change: ${x.fix}`:"")).join("\n")+"\n\n"};
+ const open=Q.filter(x=>!state.a[x.d]).length;
+ return `Dignity Check: ${name}\n${day}\n\n`+group("no","Fix first",true)+group("unsure","Look into",true)+group("yes","Holds",false)+group("na","Not relevant",false)+(open?`Not answered yet: ${open}\n\n`:"")+"This is a list of what to work on, not a score or a certificate.";
+}
+$("#qs").addEventListener("click",e=>{const b=e.target.closest("button[data-v]");if(!b)return;const d=b.dataset.d;state.a[d]=state.a[d]===b.dataset.v?undefined:b.dataset.v;render()});
+$("#product").value=state.product;
+$("#product").addEventListener("input",e=>{if(isSample){isSample=false;state.a={};e.target.value=e.target.value.replace(SAMPLE.product,"")}state.product=e.target.value;render()});
+$("#reset").addEventListener("click",()=>{
+ const rb=$("#reset");
+ if(!isSample&&!armed){rb.textContent="Click again to clear";armed=setTimeout(()=>{armed=null;render()},3000);return}
+ clearTimeout(armed);armed=null;isSample=false;state={product:"",a:{}};$("#product").value="";render();$("#product").focus()});
+$("#copy").addEventListener("click",async()=>{const t=report();try{if(!navigator.clipboard)throw 0;await Promise.race([navigator.clipboard.writeText(t),new Promise((_,no)=>setTimeout(()=>no(0),1500))]);$("#copied").textContent="Copied. Paste it into your ticket or team chat."}catch(err){const r=document.createRange();r.selectNodeContents($("#out"));const s=getSelection();s.removeAllRanges();s.addRange(r);$("#copied").textContent="Selected. Press Ctrl or Cmd + C to copy."}});
+const pn=document.getElementById("printnote");
+window.addEventListener("afterprint",()=>document.body.classList.remove("print-note"));
+if(pn)pn.addEventListener("click",()=>{document.body.classList.add("print-note");try{window.print()}catch(err){document.body.classList.remove("print-note")}});
+render();
+}
+</script>
+</body>
+</html>
